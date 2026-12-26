@@ -205,7 +205,7 @@ static int from_base_64(int c)
         return 0;
     }
 
-    return EINVAL;
+    return -1;
 }
 
 size_t hdr_base64_encoded_len(size_t decoded_size)
@@ -312,6 +312,14 @@ int hdr_base64_decode(
         (input_len / 4) * 3 != output_len)
     {
         return -EINVAL;
+    }
+
+    for (i = 0; i < input_len; i++)
+    {
+        if (from_base_64(input[i]) < 0)
+        {
+            return -EINVAL;
+        }
     }
 
     for (i = 0, j = 0; i < input_len; i += 4, j += 3)
