@@ -583,6 +583,22 @@ static char* base64_decode_decodes_strings_with_padding(void)
     return 0;
 }
 
+static char* base64_decode_fails_with_invalid_characters(void)
+{
+    uint8_t output[6] = { 0 };
+    int rc;
+
+    rc = hdr_base64_decode("!!!!", 4, output, 3);
+    mu_assert("Invalid characters must be rejected", rc == -EINVAL);
+    mu_assert("Output must not be written on invalid input", output[0] == 0 && output[1] == 0 && output[2] == 0);
+
+    rc = hdr_base64_decode("TWFu!!!!", 8, output, 6);
+    mu_assert("Invalid characters in a later block must be rejected", rc == -EINVAL);
+    mu_assert("Output must not be written on invalid input", output[0] == 0 && output[1] == 0 && output[2] == 0);
+
+    return 0;
+}
+
 static char* base64_decode_fails_with_invalid_lengths(void)
 {
     mu_assert("Input length % 4 != 0", hdr_base64_decode(NULL, 5, NULL, 3) != 0);
@@ -1249,6 +1265,7 @@ static struct mu_result all_tests(void)
 
     mu_run_test(base64_decode_block_decodes_4_chars);
     mu_run_test(base64_decode_fails_with_invalid_lengths);
+    mu_run_test(base64_decode_fails_with_invalid_characters);
     mu_run_test(base64_decode_decodes_strings_without_padding);
     mu_run_test(base64_decode_decodes_strings_with_padding);
 
